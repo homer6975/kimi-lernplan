@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kimis Lerntrainingsplan</title>
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" href="data:,">
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="topbar">
+    <div>
+      <h1>Kimis Lerntrainingsplan</h1>
+      <p class="muted">4. Klasse · Bildungsplan Baden-Württemberg · Vorbereitung Realschule</p>
+    </div>
+    <div id="syncStatus" class="sync-status sync-offline">
+      <span class="dot"></span>
+      <span id="syncLabel">Verbinde …</span>
+    </div>
+  </header>
+
+  <p class="muted intro">Wie im Training: kurze Innings statt eines langen Spiels. Jede Einheit dauert 10–15 Minuten.</p>
+
+  <section class="stats" id="stats"></section>
+
+  <nav class="day-tabs" id="dayTabs"></nav>
+
+  <main id="dayContent"></main>
+
+  <footer class="footer">
+    <span class="muted"><span class="legend-dot"></span> Kernthemen für die Realschule sind markiert</span>
+    <button id="resetBtn" class="btn-ghost">Fortschritt zurücksetzen</button>
+  </footer>
+
+  <p class="setup-hint" id="setupHint" hidden>
+    Cloud-Speicherung ist noch nicht eingerichtet — der Fortschritt wird vorerst nur lokal auf diesem Gerät gespeichert.
+    Siehe <code>README.md</code> im Repository für die Einrichtung (5 Minuten, kostenlos).
+  </p>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/firebase-config.js"></script>
+<script src="assets/plan-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
