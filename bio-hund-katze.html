@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Bio-Training: Hund &amp; Katze</title>
+<style>
+  :root{
+    --grass:#2f6b3a; --grass2:#3d8a4b; --dirt:#c98b4f; --chalk:#fbf8f0;
+    --ink:#1d2a22; --red:#c8312d; --orange:#f08a24; --ok:#2e9e4f; --muted:#6b7a70;
+    --card:#ffffff; --line:#e3e0d6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--grass);color:var(--ink);min-height:100vh}
+  header{background:linear-gradient(180deg,#1f4a28,#2f6b3a);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  header h1{font-size:18px;margin:0;cursor:pointer}
+  .score{display:flex;gap:14px;font-size:14px;font-weight:600}
+  .score span b{font-size:17px}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  h2{margin:0 0 10px;font-size:20px}
+  .muted{color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  .topic{background:var(--chalk);border:2px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+  .topic:active{transform:scale(.98)}
+  .topic .t{font-weight:700;font-size:16px}
+  .bar{height:8px;background:#e6e1d3;border-radius:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ok);border-radius:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button.btn{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:14px 18px;cursor:pointer;background:var(--dirt);color:#fff}
+  button.btn.sec{background:#e9e4d6;color:var(--ink)}
+  button.btn.red{background:var(--red)}
+  button.btn.green{background:var(--ok)}
+  button.btn:disabled{opacity:.45;cursor:default}
+  .big{width:100%;font-size:18px;padding:16px}
+  .q{font-size:20px;font-weight:700;line-height:1.35;margin:4px 0 14px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{font:inherit;font-size:17px;text-align:left;background:var(--chalk);border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:inherit}
+  .opt.right{background:#d9f3e0;border-color:var(--ok)}
+  .opt.wrong{background:#f9dcda;border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:14px;border-radius:12px;padding:14px;font-size:16px;line-height:1.4}
+  .fb.ok{background:#d9f3e0}
+  .fb.no{background:#f9dcda}
+  .fb .head{font-weight:800;font-size:19px;margin-bottom:4px}
+  .balls{display:flex;gap:6px;margin-bottom:8px}
+  .balls i{width:14px;height:14px;border-radius:50%;background:#e6e1d3;display:inline-block}
+  .balls i.ok{background:var(--ok)} .balls i.no{background:var(--red)} .balls i.cur{background:var(--orange)}
+  .tag{display:inline-block;font-size:12px;font-weight:700;background:#efe9da;border-radius:20px;padding:3px 10px;color:#7a5a32;margin-bottom:6px}
+  /* gap */
+  .gaptext{font-size:18px;line-height:2.3}
+  .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--dirt);padding:0 6px;margin:0 2px;text-align:center;cursor:pointer;font-weight:700;color:#7a4a1c;line-height:1.5}
+  .blank.right{border-color:var(--ok);color:var(--ok)}
+  .blank.wrong{border-color:var(--red);color:var(--red)}
+  .bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font:inherit;font-size:16px;background:#fff3e2;border:2px solid #f0c48f;border-radius:20px;padding:8px 14px;cursor:pointer}
+  .chip.used{opacity:.3;cursor:default}
+  /* match */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .match .col{display:flex;flex-direction:column;gap:8px}
+  .mi{font:inherit;font-size:15px;background:var(--chalk);border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:inherit;min-height:52px}
+  .mi.sel{border-color:var(--orange);background:#fff1df}
+  .mi.done{background:#d9f3e0;border-color:var(--ok);cursor:default}
+  .mi.flash{background:#f9dcda;border-color:var(--red)}
+  /* svg */
+  .pic{width:100%;background:#fbf8f0;border-radius:12px;border:2px solid var(--line);margin-bottom:12px}
+  .pulse{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  input[type=date]{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:2px solid var(--line)}
+  ul.merke{margin:6px 0 0;padding-left:20px;line-height:1.55;font-size:16px}
+  ul.merke li{margin-bottom:6px}
+  .bigscore{font-size:44px;font-weight:900;text-align:center;margin:6px 0}
+  .center{text-align:center}
+  .hr{height:1px;background:var(--line);margin:14px 0}
+  .review{font-size:15px;border-left:4px solid var(--red);padding:6px 10px;margin:8px 0;background:#fdf3f2;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="home()">⚾ Bio-Training</h1>
+  <div class="score">
+    <span>Runs <b id="sRuns">0</b></span>
+    <span title="Trefferquote">AVG <b id="sAvg">.000</b></span>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+/* =========================================================
+   Bio-Training für Kimi – Einheit Säugetiere: Hund & Katze
+   BNT/Biologie Klasse 5, Realschule Baden-Württemberg
+   ========================================================= */
+
+const TOPICS = [
+  {id:'gebiss',  name:'🦷 Das Gebiss des Hundes', short:'Gebiss'},
+  {id:'skelett', name:'🦴 Skelett & Lauftier',     short:'Skelett'},
+  {id:'wolf',    name:'🐺 Vom Wolf zum Hund',      short:'Wolf → Hund'},
+  {id:'katze',   name:'🐱 Die Katze – Jäger auf Samtpfoten', short:'Katze'},
+  {id:'vergl',   name:'🐶🐱 Hund und Katze im Vergleich', short:'Vergleich'},
+  {id:'saeuger', name:'🐾 Säugetiere & Wirbeltiere', short:'Säugetiere'},
+  {id:'bonus',   name:'🐄 Bonus: Pflanzenfresser & Haustiere', short:'Bonus'}
+];
+
+const MERKE = {
+  gebiss:[
+    'Der Hund hat <b>42 Zähne</b>, der Mensch nur 32.',
+    'Oberkiefer und Unterkiefer sind durch das <b>Kiefergelenk</b> verbunden.',
+    '<b>Schneidezähne:</b> Fleisch vom Knochen abnagen.',
+    '<b>Eckzähne (Fangzähne):</b> Beute packen, festhalten und töten.',
+    '<b>Reißzähne:</b> besonders kräftige Backenzähne – zerschneiden Fleisch wie eine Schere. Es gibt 4 davon.',
+    '<b>Backenzähne:</b> Nahrung zerkleinern, Knochen knacken.',
+    '<b>Raubtier</b>, weil: Fleischfressergebiss mit Fang- und Reißzähnen + er jagt andere Tiere.'
+  ],
+  skelett:[
+    'Wichtige Knochen: Schädel, Wirbelsäule, Schulterblatt, Rippen (Brustkorb), Becken.',
+    'Vorderlauf: Oberarmknochen → Elle & Speiche → Handwurzel → Mittelhand → Zehen.',
+    'Hinterlauf: Oberschenkelknochen → Schienbein & Wadenbein → Fußwurzel (mit Fersenbein) → Mittelfuß → Zehen.',
+    'Diese Knochen <b>entsprechen</b> sich: Oberarm ↔ Oberschenkel, Elle/Speiche ↔ Schienbein/Wadenbein, Mittelhand ↔ Mittelfuß.',
+    '<b>Lauftier-Merkmale:</b> schlanker Körper mit tiefem Brustkorb (große Lunge), lange Beine, Zehengänger.',
+    'Der Hund ist ein <b>Zehengänger</b>: Er läuft nur auf den Zehen.'
+  ],
+  wolf:[
+    'Der Hund stammt vom <b>Wolf</b> ab.',
+    'Mensch und Wolf jagten dieselbe Beute (Nahrungskonkurrenten). Nahrungsreste lockten Wölfe zu den Menschen.',
+    'Vor etwa <b>15 000 Jahren</b> zogen Menschen Wolfswelpen auf.',
+    '<b>Zähmung:</b> Ein Wildtier gewöhnt sich an den Menschen und verliert die Scheu.',
+    '<b>Züchtung:</b> Der Mensch wählt gezielt Tiere mit gewünschten Merkmalen aus und lässt nur sie Junge bekommen → so entstehen <b>Rassen</b>.',
+    'Im „Rudel“ Familie ist der Mensch das <b>Leittier</b>.'
+  ],
+  katze:[
+    'Katzen sind <b>Einzelgänger</b> und jagen allein, meist in der <b>Dämmerung</b>.',
+    'Sie sind <b>Schleichjäger</b>: anschleichen, lauern, vorspringen.',
+    'Leise durch: <b>Zehengänger</b>, weiche Ballen, eingezogene Krallen.',
+    'Augen leuchten, weil eine <b>spiegelnde Schicht</b> im Auge das Licht zurückwirft. Im Dunkeln werden die Pupillen groß.',
+    '<b>Schnurrhaare</b> sind Tasthaare – damit findet sie sich im Dunkeln zurecht.',
+    'Ohren lassen sich einzeln drehen → kleinste Geräusche hören.',
+    'Der <b>Schwanz</b> hilft beim Gleichgewicht. Die raue Zunge (Hornhäkchen) dient der Fellpflege.',
+    'Tötungsbiss mit den <b>Eckzähnen</b> in den Nacken.'
+  ],
+  vergl:[
+    'Hund = <b>Hetzjäger</b> (jagt Beute, bis sie müde ist) und <b>Rudeltier</b>.',
+    'Katze = <b>Schleichjäger</b> und <b>Einzelgänger</b>.',
+    'Beide: <b>Zehengänger</b>, <b>Fleischfressergebiss</b>, Säugetiere.',
+    'Hund: Krallen <b>nicht</b> einziehbar, bester Sinn: <b>Nase</b>.',
+    'Katze: Krallen <b>einziehbar</b>, beste Sinne: Ohren und Augen.',
+    'Körpersprache Hund: Schwanz einziehen = Angst, Zähne fletschen = Drohung, Wedeln = Freude/Aufregung.'
+  ],
+  saeuger:[
+    '5 Klassen der Wirbeltiere: <b>Säugetiere, Vögel, Fische, Amphibien (Lurche), Reptilien (Kriechtiere)</b>.',
+    'Alle Wirbeltiere haben eine <b>Wirbelsäule</b> und einen <b>Schädel</b>, der das Gehirn schützt.',
+    'Wirbellose (z. B. Insekten, Würmer, Schnecken) haben keine Wirbelsäule.',
+    'Merkmale Säugetiere: 1. lebende Junge, 2. säugen mit <b>Muttermilch</b>, 3. <b>gleichwarm</b> (Körpertemperatur bleibt gleich), 4. meist <b>Fell</b>, 5. atmen mit <b>Lungen</b>.'
+  ],
+  bonus:[
+    'Rind = <b>Pflanzenfresser</b>: keine Schneidezähne im Oberkiefer (dort eine <b>Hornplatte</b>), breite <b>Mahlzähne</b>, keine Fangzähne.',
+    'Das Rind ist ein <b>Wiederkäuer</b> mit 4 Magenabschnitten (Pansen, Netzmagen, Blättermagen, Labmagen).',
+    '<b>Sohlengänger:</b> Mensch, Bär · <b>Zehengänger:</b> Hund, Katze · <b>Zehenspitzengänger:</b> Pferd, Rind.',
+    '<b>Haustier:</b> lebt beim Menschen. <b>Nutztier:</b> liefert etwas (Milch, Fleisch, Wolle, Eier).',
+    '<b>Artgerechte Haltung:</b> Hund braucht Auslauf, Beschäftigung, Kontakt. Katze braucht Kratzmöglichkeit, Versteck, Spiel.'
+  ]
+};
+
+/* ---------- Bilder (SVG) ---------- */
+const IMAGES = {
+  skull:{
+    view:'45 40 345 175',
+    markers:[
+      {id:'oberkiefer',  label:'Oberkiefer',          x:262,y:108},
+      {id:'unterkiefer', label:'Unterkiefer',         x:235,y:184},
+      {id:'kiefergelenk',label:'Kiefergelenk',        x:108,y:156},
+      {id:'augenhoehle', label:'Augenhöhle',          x:185,y:92},
+      {id:'schneide',    label:'Schneidezähne',       x:378,y:142},
+      {id:'eckzahn',     label:'Eckzahn (Fangzahn)',  x:333,y:168,lx:312,ly:200},
+      {id:'backen',      label:'Backenzähne',         x:281,y:146},
+      {id:'reiss',       label:'Reißzahn',            x:237,y:148}
+    ],
+    draw(){
+      const bone='#efe6cf', edge='#8a7a5a', tooth='#ffffff';
+      let s='';
+      s+=`<path d="M55,125 C55,75 110,45 170,50 C230,55 285,82 335,102 L366,114 C374,120 372,132 362,138 L150,140 C120,141 90,152 70,150 C60,146 55,136 55,125 Z" fill="${bone}" stroke="${edge}" stroke-width="2"/>`;
+      s+=`<ellipse cx="185" cy="92" rx="24" ry="19" fill="#5a4c36"/>`;
+      s+=`<path d="M95,170 C100,160 118,160 140,162 L360,160 C368,162 368,170 360,176 C300,186 200,192 140,196 C112,198 95,186 95,170 Z" fill="${bone}" stroke="${edge}" stroke-width="2"/>`;
+      // obere Zähne
+      [352,358,364].forEach(x=>s+=`<rect x="${x}" y="137" width="5" height="12" rx="2" fill="${tooth}" stroke="${edge}"/>`);
+      s+=`<path d="M325,137 L339,137 L333,174 Z" fill="${tooth}" stroke="${edge}" stroke-width="1.5"/>`;
+      [300,281,263].forEach(x=>s+=`<path d="M${x-7},138 L${x+7},138 L${x},152 Z" fill="${tooth}" stroke="${edge}"/>`);
+      s+=`<path d="M220,138 L254,138 L237,162 Z" fill="${tooth}" stroke="${edge}" stroke-width="1.5"/>`;
+      [190,172].forEach(x=>s+=`<rect x="${x}" y="138" width="15" height="10" rx="3" fill="${tooth}" stroke="${edge}"/>`);
+      // untere Zähne
+      [346,352,358].forEach(x=>s+=`<rect x="${x}" y="150" width="5" height="11" rx="2" fill="${tooth}" stroke="${edge}"/>`);
+      s+=`<path d="M339,161 L351,161 L347,130 Z" fill="${tooth}" stroke="${edge}" stroke-width="1.5"/>`;
+      [306,288,270].forEach(x=>s+=`<path d="M${x-6},161 L${x+6},161 L${x},149 Z" fill="${tooth}" stroke="${edge}"/>`);
+      s+=`<path d="M205,161 L233,161 L219,145 Z" fill="${tooth}" stroke="${edge}"/>`;
+      s+=`<rect x="182" y="151" width="14" height="10" rx="3" fill="${tooth}" stroke="${edge}"/>`;
+      s+=`<circle cx="108" cy="156" r="9" fill="#d8c9a3" stroke="${edge}" stroke-width="2"/>`;
+      return s;
+    }
+  },
+  skel:{
+    view:'20 50 470 268',
+    markers:[
+      {id:'schaedel',     label:'Schädel',                  x:92, y:86},
+      {id:'wirbelsaeule', label:'Wirbelsäule',              x:285,y:112},
+      {id:'schulterblatt',label:'Schulterblatt',            x:210,y:142},
+      {id:'rippen',       label:'Rippen (Brustkorb)',       x:255,y:178},
+      {id:'becken',       label:'Becken',                   x:370,y:128},
+      {id:'oberarm',      label:'Oberarmknochen',           x:199,y:203},
+      {id:'elle',         label:'Elle und Speiche',         x:197,y:256},
+      {id:'mittelhand',   label:'Mittelhandknochen',        x:192,y:300},
+      {id:'oberschenkel', label:'Oberschenkelknochen',      x:360,y:177},
+      {id:'schienbein',   label:'Schienbein und Wadenbein', x:369,y:234},
+      {id:'ferse',        label:'Fersenbein (Fußwurzel)',   x:398,y:262},
+      {id:'mittelfuss',   label:'Mittelfußknochen',         x:394,y:290},
+      {id:'zehen',        label:'Zehenknochen',             x:360,y:312},
+      {id:'schwanz',      label:'Schwanzwirbel',            x:443,y:153}
+    ],
+    draw(){
+      const b='#efe6cf', e='#8a7a5a';
+      let s='';
+      // Körperumriss (Schatten)
+      s+=`<path d="M40,98 C70,60 130,52 160,80 C185,105 200,112 240,112 L370,112 C400,112 420,125 470,200 C430,170 410,150 395,150 C400,200 395,260 395,305 L355,308 C370,280 360,240 345,215 C330,210 300,210 280,215 L210,222 C205,250 205,290 200,308 L172,310 C185,280 185,240 185,215 C160,180 150,140 140,112 L60,112 Z" fill="#e7efe6"/>`;
+      // Schwanz
+      for(let i=0;i<12;i++){const t=i/11;const x=(1-t)*(1-t)*372+2*(1-t)*t*440+t*t*478;const y=(1-t)*(1-t)*122+2*(1-t)*t*120+t*t*212;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(5.5-t*3).toFixed(1)}" fill="${b}" stroke="${e}"/>`;}
+      // Rippen
+      for(let x=206;x<=304;x+=12){const ey=214-(x-206)*0.42;s+=`<path d="M${x},121 C${x-16},150 ${x-10},${ey-20} ${x+6},${ey}" fill="none" stroke="${e}" stroke-width="3"/>`;}
+      s+=`<path d="M200,214 C240,222 280,210 312,172" fill="none" stroke="${e}" stroke-width="3"/>`;
+      // Wirbelsäule + Hals
+      [[148,92],[156,99],[164,105],[173,111],[182,116]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${b}" stroke="${e}"/>`);
+      for(let x=192;x<=366;x+=10.5){const y=118-7*Math.sin((x-192)/174*Math.PI);s+=`<rect x="${x-4.5}" y="${(y-5).toFixed(1)}" width="9" height="10" rx="2" fill="${b}" stroke="${e}"/>`;}
+      // Schulterblatt
+      s+=`<path d="M188,116 L232,114 L216,180 L202,180 Z" fill="${b}" stroke="${e}" stroke-width="2"/>`;
+      // Becken
+      s+=`<path d="M346,112 L394,118 L388,142 L372,152 L352,140 Z" fill="${b}" stroke="${e}" stroke-width="2"/>`;
+      // Schädel
+      s+=`<path d="M30,100 L60,84 C80,64 115,58 140,68 C152,78 150,98 138,106 L68,110 L36,106 Z" fill="${b}" stroke="${e}" stroke-width="2"/>`;
+      s+=`<path d="M40,111 L120,117 L134,108" fill="none" stroke="${e}" stroke-width="5" stroke-linecap="round"/>`;
+      s+=`<circle cx="112" cy="82" r="7" fill="#5a4c36"/>`;
+      const bone=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${e}" stroke-width="${w+2}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${b}" stroke-width="${w}" stroke-linecap="round"/>`;
+      // Vorderlauf
+      s+=bone(209,178,191,228,9);
+      s+=bone(189,230,195,282,5)+bone(196,229,202,282,5);
+      s+=`<circle cx="199" cy="288" r="5" fill="${b}" stroke="${e}"/>`;
+      s+=bone(199,293,196,306,4)+bone(196,307,178,310,4);
+      // Hinterlauf
+      s+=bone(372,147,349,207,9);
+      s+=bone(347,209,381,262,5)+bone(354,206,387,258,5);
+      s+=`<circle cx="388" cy="265" r="6" fill="${b}" stroke="${e}"/>`;
+      s+=bone(387,271,381,302,4)+bone(380,304,360,308,4);
+      return s;
+    }
+  }
+};
+
+function svgFor(imgKey, highlightId){
+  const img=IMAGES[imgKey];
+  let s=`<svg class="pic" viewBox="${img.view}" xmlns="http://www.w3.org/2000/svg">${img.draw()}`;
+  img.markers.forEach(m=>{
+    if(m.id===highlightId){
+      if(m.lx){s+=`<line x1="${m.x}" y1="${m.y}" x2="${m.lx}" y2="${m.ly}" stroke="#f08a24" stroke-width="3"/><circle cx="${m.x}" cy="${m.y}" r="3.5" fill="#f08a24"/>`;m={...m,x:m.lx,y:m.ly};}
+      s+=`<g class="pulse"><circle cx="${m.x}" cy="${m.y}" r="13" fill="${'#f08a24'}" stroke="#fff" stroke-width="3"/><text x="${m.x}" y="${m.y+6}" font-size="17" font-weight="900" fill="#fff" text-anchor="middle">?</text></g>`;
+    }else{
+      s+=`<circle cx="${m.x}" cy="${m.y}" r="4.5" fill="#9aa59d" stroke="#fff" stroke-width="1.5"/>`;
+    }
+  });
+  return s+'</svg>';
+}
+
+/* ---------- Fragen ---------- */
+// Typen: mc (Auswahl), tf (wahr/falsch), gap (Lückentext), match (Zuordnen), label (Beschriften am Bild)
+const Q = [];
+let _n=0;
+function add(topic, o){ o.topic=topic; o.id=o.id||(topic+'_'+(++_n)); Q.push(o); }
+
+/* --- Gebiss --- */
+add('gebiss',{t:'mc',q:'Wie viele Zähne hat ein Hund?',a:['42','32','28','52'],e:'Der Hund hat 42 Zähne – deutlich mehr als der Mensch (32).'});
+add('gebiss',{t:'mc',q:'Wie viele Zähne hat ein erwachsener Mensch?',a:['32','42','20','36'],e:'Ein erwachsener Mensch hat 32 Zähne.'});
+add('gebiss',{t:'mc',q:'Mit welchen Zähnen packt der Hund die Beute und hält sie fest?',a:['Eckzähne (Fangzähne)','Schneidezähne','Backenzähne','Reißzähne'],e:'Die langen, spitzen Eckzähne heißen auch Fangzähne. Damit packt, hält und tötet der Hund die Beute.'});
+add('gebiss',{t:'mc',q:'Welche Zähne zerschneiden Fleisch wie eine Schere?',a:['Reißzähne','Schneidezähne','Eckzähne','Milchzähne'],e:'Die Reißzähne sind besonders kräftige Backenzähne. Oben und unten greifen sie wie eine Schere ineinander.'});
+add('gebiss',{t:'mc',q:'Wofür braucht der Hund die Schneidezähne?',a:['Um Fleisch vom Knochen abzunagen','Um die Beute zu töten','Um Knochen zu knacken','Um Fleisch zu zerschneiden'],e:'Mit den kleinen Schneidezähnen vorne nagt der Hund Fleischreste vom Knochen ab.'});
+add('gebiss',{t:'mc',q:'Wofür braucht der Hund die Backenzähne?',a:['Nahrung zerkleinern und Knochen knacken','Beute festhalten','Fleisch vom Knochen abnagen','Fell pflegen'],e:'Die Backenzähne zerkleinern die Nahrung und können sogar Knochen knacken.'});
+add('gebiss',{t:'mc',q:'Wie viele Reißzähne hat ein Hund insgesamt?',a:['4','2','8','12'],e:'Es sind 4 Reißzähne – auf jeder Seite einer oben und einer unten.'});
+add('gebiss',{t:'mc',q:'Was verbindet Oberkiefer und Unterkiefer?',a:['Das Kiefergelenk','Die Wirbelsäule','Der Reißzahn','Das Schulterblatt'],e:'Ober- und Unterkiefer sind durch das Kiefergelenk verbunden. So kann der Hund das Maul öffnen und schließen.'});
+add('gebiss',{t:'mc',q:'Welches Gebiss hat der Hund?',a:['Fleischfressergebiss (Raubtiergebiss)','Pflanzenfressergebiss','Allesfressergebiss','Nagetiergebiss'],e:'Der Hund hat ein Fleischfressergebiss – typisch für ein Raubtier und einen Jäger.'});
+add('gebiss',{t:'mc',q:'Warum zählt der Hund zu den Raubtieren? Welche Begründung ist am besten?',a:['Er hat ein Fleischfressergebiss mit Fang- und Reißzähnen und jagt andere Tiere.','Weil er gefährlich ist.','Weil er laut bellen kann.','Weil er ein Fell hat.'],e:'„Gefährlich“ allein reicht in der Arbeit nicht! Begründe immer mit dem Gebiss (Fangzähne, Reißzähne) und damit, dass er Beute jagt.'});
+add('gebiss',{t:'tf',q:'Im Oberkiefer und im Unterkiefer hat der Hund gleich viele Backenzähne.',c:false,e:'Falsch: Oben sind es 12 Backenzähne, unten 14.'});
+add('gebiss',{t:'tf',q:'Reißzähne sind besonders kräftige Backenzähne.',c:true,e:'Richtig! Die 4 kräftigsten Backenzähne heißen Reißzähne.'});
+add('gebiss',{t:'tf',q:'Im Oberkiefer hat der Hund 6 Schneidezähne und 2 Eckzähne.',c:true,e:'Richtig! Im Unterkiefer übrigens auch: 6 Schneidezähne und 2 Eckzähne.'});
+add('gebiss',{t:'match',q:'Ordne jeder Zahnart ihre Aufgabe zu.',pairs:[['Schneidezahn','Fleisch vom Knochen abnagen'],['Eckzahn (Fangzahn)','Beute packen und festhalten'],['Reißzahn','Fleisch zerschneiden wie eine Schere'],['Backenzahn','Nahrung zerkleinern, Knochen knacken']],e:'Diese Tabelle kommt so ähnlich auf dem Arbeitsblatt vor – gut merken!'});
+add('gebiss',{t:'gap',q:'Fülle die Lücken aus.',text:'Der Hund hat {0} Zähne. Mit den langen {1} packt er die Beute. Die {2} zerschneiden Fleisch wie eine Schere. Mit den {3} nagt er Fleisch vom Knochen.',ans:['42','Eckzähnen','Reißzähne','Schneidezähnen'],extra:['32','Backenzähne'],e:'42 Zähne · Eckzähne packen · Reißzähne schneiden · Schneidezähne nagen.'});
+IMAGES.skull.markers.forEach(m=>add('gebiss',{t:'label',img:'skull',m:m.id,id:'lab_skull_'+m.id,q:'Wie heißt der markierte Teil am Hundeschädel?'}));
+
+/* --- Skelett --- */
+IMAGES.skel.markers.forEach(m=>add('skelett',{t:'label',img:'skel',m:m.id,id:'lab_skel_'+m.id,q:'Wie heißt der markierte Knochen beim Hund?'}));
+add('skelett',{t:'match',q:'Welche Knochen im Vorderlauf und im Hinterlauf entsprechen sich?',pairs:[['Oberarmknochen','Oberschenkelknochen'],['Elle und Speiche','Schienbein und Wadenbein'],['Handwurzelknochen','Fußwurzelknochen'],['Mittelhandknochen','Mittelfußknochen']],e:'Vorder- und Hinterlauf sind ähnlich gebaut. Oben ein langer Knochen, darunter zwei Knochen, dann Wurzel, Mittelstück und Zehen.'});
+add('skelett',{t:'mc',q:'Welcher Knochen im Hinterlauf entspricht dem Oberarmknochen im Vorderlauf?',a:['Oberschenkelknochen','Schienbein','Becken','Mittelfußknochen'],e:'Oberarmknochen (vorne) ↔ Oberschenkelknochen (hinten).'});
+add('skelett',{t:'mc',q:'Welche Merkmale hat ein Lauftier wie der Hund?',a:['Schlanker Körper, lange Beine, Zehengänger','Kurze Beine, dicker Bauch, Sohlengänger','Flossen und Kiemen','Flügel und hohle Knochen'],e:'Typisch für ein Lauftier: schlanker Körper, lange Beine und er läuft nur auf den Zehen.'});
+add('skelett',{t:'mc',q:'Der Hund läuft nur auf den Zehen. Er ist ein …',a:['Zehengänger','Sohlengänger','Zehenspitzengänger','Schleichgänger'],e:'Hunde und Katzen sind Zehengänger.'});
+add('skelett',{t:'tf',q:'Der Hund tritt beim Laufen mit der ganzen Fußsohle auf.',c:false,e:'Falsch – das machen Sohlengänger wie Mensch und Bär. Der Hund ist ein Zehengänger.'});
+add('skelett',{t:'mc',q:'Was schützt der Brustkorb (die Rippen)?',a:['Herz und Lunge','Das Gehirn','Den Magen','Die Zähne'],e:'Die Rippen bilden einen Korb um Herz und Lunge.'});
+add('skelett',{t:'mc',q:'Was schützt der Schädel?',a:['Das Gehirn','Das Herz','Die Lunge','Den Darm'],e:'Der Schädel schützt das Gehirn.'});
+add('skelett',{t:'mc',q:'Warum hat ein Lauftier einen tiefen, großen Brustkorb?',a:['Darin ist Platz für eine große Lunge – so hat es mehr Ausdauer.','Damit es mehr fressen kann.','Damit es besser schwimmen kann.','Damit es leiser ist.'],e:'Große Lunge = viel Luft = lange laufen können. Wichtig für einen Hetzjäger!'});
+add('skelett',{t:'tf',q:'Die Wirbelsäule geht im Schwanz weiter.',c:true,e:'Richtig! Der Schwanz besteht aus vielen kleinen Schwanzwirbeln.'});
+add('skelett',{t:'mc',q:'Welcher Knochen gehört zum Hinterlauf?',a:['Schienbein','Elle','Speiche','Oberarmknochen'],e:'Schienbein (und Wadenbein) sind im Hinterlauf. Elle und Speiche sind im Vorderlauf.'});
+
+/* --- Wolf → Hund --- */
+add('wolf',{t:'gap',q:'Lückentext Teil 1: Wie wurde der Wolf zahm?',text:'Früher jagten {0} und Wölfe die gleiche Beute. Sie waren Nahrungskonkurrenten. {1}, die Menschen zurückließen, lockten die Wölfe an. Vor etwa {2} Jahren zogen Menschen {3} auf.',ans:['Menschen','Nahrungsreste','15 000','Wolfswelpen'],extra:['1 000','Katzen'],e:'Menschen · Nahrungsreste · 15 000 Jahre · Wolfswelpen.'});
+add('wolf',{t:'gap',q:'Lückentext Teil 2: Wie wurde der Wolf zum Hund?',text:'Die aufgezogenen Tiere waren für den Menschen nicht mehr {0}. Sie lebten mit den Menschen wie in einem {1}. Der Mensch wurde zum {2}. So wurde das Wildtier Wolf durch {3} zum {4} Hund.',ans:['gefährlich','Rudel','Leittier','Zähmung','Haustier'],extra:['Züchtung','Nutztier'],e:'gefährlich · Rudel · Leittier · Zähmung · Haustier.'});
+add('wolf',{t:'mc',q:'Von welchem Tier stammt der Hund ab?',a:['Vom Wolf','Vom Fuchs','Von der Katze','Vom Bären'],e:'Alle Hunde stammen vom Wolf ab.'});
+add('wolf',{t:'mc',q:'Vor ungefähr wie vielen Jahren begann der Mensch, Wölfe zu zähmen?',a:['Vor etwa 15 000 Jahren','Vor etwa 150 Jahren','Vor etwa 1 500 Jahren','Vor etwa 1 Million Jahren'],e:'Man geht davon aus: vor etwa 15 000 Jahren.'});
+add('wolf',{t:'mc',q:'Was bedeutet „Zähmung“?',a:['Ein Wildtier gewöhnt sich an den Menschen und verliert die Scheu.','Der Mensch wählt Tiere mit bestimmten Merkmalen zur Vermehrung aus.','Ein Tier wird in einen Käfig gesperrt.','Ein Tier lernt Kunststücke.'],e:'Zähmung = Wildtier wird an den Menschen gewöhnt.'});
+add('wolf',{t:'mc',q:'Was bedeutet „Züchtung“?',a:['Der Mensch wählt gezielt Tiere mit gewünschten Merkmalen aus und lässt nur sie Junge bekommen.','Ein Wildtier verliert die Angst vor dem Menschen.','Ein Hund wird erzogen.','Ein Tier wird gefüttert.'],e:'Züchtung = gezielte Auswahl. So entstehen über viele Generationen verschiedene Hunderassen.'});
+add('wolf',{t:'tf',q:'Ein Dackel und eine Dogge sind durch Zähmung entstanden.',c:false,e:'Falsch – die vielen Rassen sind durch Züchtung entstanden. Die Zähmung kam vorher.'});
+add('wolf',{t:'tf',q:'Alle Hunderassen stammen vom Wolf ab.',c:true,e:'Richtig! Egal ob Chihuahua oder Schäferhund.'});
+add('wolf',{t:'mc',q:'Wer ist für einen Hund in der Familie das „Leittier“?',a:['Der Mensch','Die Katze','Der jüngste Hund','Niemand'],e:'Der Hund ist ein Rudeltier. In der Familie übernimmt der Mensch die Rolle des Leittiers.'});
+add('wolf',{t:'mc',q:'Welches Merkmal haben viele Hunderassen, aber nicht der Wolf?',a:['Hängeohren (Schlappohren)','Vier Beine','Ein Fell','Spitze Eckzähne'],e:'Wölfe haben immer Stehohren. Hängeohren, kurze Beine oder Locken gibt es nur durch Züchtung.'});
+add('wolf',{t:'match',q:'Ordne zu: Zähmung oder Züchtung?',pairs:[['Zähmung','Wolfswelpen werden beim Menschen aufgezogen'],['Züchtung','Nur Hunde mit kurzen Beinen bekommen Junge'],['Wildtier','Lebt frei in der Natur, z. B. der Wolf'],['Haustier','Lebt beim Menschen, z. B. der Hund']],e:'Erst Zähmung (Wolf wird zahm), dann Züchtung (Rassen entstehen).'});
+add('wolf',{t:'mc',q:'Welche Aufgabe hat ein Hütehund?',a:['Eine Schafherde zusammenhalten','Mäuse fangen','Das Haus heizen','Milch geben'],e:'Hunde wurden für verschiedene Aufgaben gezüchtet: Hütehund, Jagdhund, Wachhund, Blindenhund …'});
+
+/* --- Katze --- */
+add('katze',{t:'mc',q:'Warum kann die Katze so gut das Gleichgewicht halten?',a:['Wegen ihres langen Schwanzes','Wegen ihrer spitzen Ohren','Weil sie sich immer festkrallt','Wegen ihrer Schnurrhaare'],e:'Der lange Schwanz hilft der Katze beim Balancieren.'});
+add('katze',{t:'mc',q:'Wann gehen Katzen meistens auf die Jagd?',a:['In der Dämmerung','Am helllichten Mittag','Nur im Winter','Nie'],e:'Katzen jagen vor allem in der Dämmerung – morgens und abends.'});
+add('katze',{t:'mc',q:'Warum leuchten Katzenaugen, wenn Licht hineinfällt?',a:['Eine spezielle Schicht im Auge spiegelt das Licht zurück.','Sie haben kleine Lampen im Auge.','Ihre Augen leuchten gar nicht.','Weil sie Fieber haben.'],e:'Hinter der Netzhaut liegt eine spiegelnde Schicht. Dadurch nutzt die Katze das wenige Licht doppelt.'});
+add('katze',{t:'mc',q:'Welche Besonderheit haben die Ohren der Katze?',a:['Sie kann sie einzeln drehen und hört kleinste Geräusche.','Sie hört sehr schlecht.','Die Ohren halten das Gleichgewicht.','Die Ohren sind nur Schmuck.'],e:'Katzen drehen ihre Ohren unabhängig voneinander in Richtung des Geräuschs – perfekt, um eine Maus zu hören.'});
+add('katze',{t:'mc',q:'Wofür hat die Katze lange Schnurrhaare?',a:['Als Tasthaare – damit findet sie sich auch im Dunkeln zurecht.','Damit sie größer aussieht.','Um einen Partner zu finden.','Zum Putzen.'],e:'Schnurrhaare sind empfindliche Tasthaare.'});
+add('katze',{t:'mc',q:'Warum kratzen Katzen an Bäumen oder am Kratzbaum?',a:['Sie schärfen ihre Krallen.','Sie bauen Stress ab.','Sie wollen den Baum fällen.','Sie suchen Futter.'],e:'Beim Kratzen schärfen Katzen ihre Krallen (und markieren nebenbei ihr Revier).'});
+add('katze',{t:'mc',q:'Die Zunge der Katze ist rau (Hornhäkchen). Wofür braucht sie das?',a:['Um ihr Fell zu pflegen','Zum Massieren','Zum Miauen','Zum Riechen'],e:'Mit der rauen Zunge kämmt die Katze ihr Fell – wie mit einer Bürste.'});
+add('katze',{t:'mc',q:'Wie jagt die Katze?',a:['Sie schleicht sich an, lauert und springt dann vor (Schleichjäger).','Sie rennt der Beute stundenlang hinterher (Hetzjäger).','Sie jagt im Rudel.','Sie gräbt Fallen.'],e:'Katzen sind Schleichjäger: leise anschleichen, lauern, zuschnappen.'});
+add('katze',{t:'mc',q:'Warum kann die Katze so leise schleichen?',a:['Sie läuft auf den Zehen mit weichen Ballen und zieht die Krallen ein.','Sie hat sehr kurze Beine.','Sie hält die Luft an.','Sie hat Flügel.'],e:'Zehengänger + weiche Ballen + eingezogene Krallen = fast lautlos.'});
+add('katze',{t:'mc',q:'Wie tötet die Katze ihre Beute?',a:['Mit einem Biss der Eckzähne in den Nacken','Mit den Schnurrhaaren','Durch Erschrecken','Mit dem Schwanz'],e:'Mit ihren Eckzähnen beißt sie blitzschnell in den Nacken der Beute.'});
+add('katze',{t:'mc',q:'Wie leben Katzen?',a:['Als Einzelgänger','Im Rudel','In großen Herden','In Schwärmen'],e:'Katzen leben und jagen allein – sie sind Einzelgänger.'});
+add('katze',{t:'mc',q:'Was passiert mit der Pupille der Katze im Dunkeln?',a:['Sie wird groß und rund.','Sie wird ein schmaler Schlitz.','Sie verschwindet.','Sie wird rot.'],e:'Im Dunkeln groß und rund (viel Licht rein), im Hellen ein schmaler Schlitz.'});
+add('katze',{t:'tf',q:'Katzen können ihre Krallen einziehen.',c:true,e:'Richtig! So bleiben die Krallen beim Laufen scharf und leise.'});
+add('katze',{t:'mc',q:'Was fängt die Katze typischerweise?',a:['Mäuse, Vögel und Ratten','Rehe und Wildschweine','Fische im Meer','Gras und Kräuter'],e:'Typische Beute: Mäuse, Vögel, Ratten.'});
+add('katze',{t:'gap',q:'Die Katze auf der Jagd',text:'Die Katze schleicht sich in geduckter Haltung an – sie ist ein {0}. Sie tritt nur mit den Zehen auf und ist ein {1}. Dann springt sie vor und packt die Beute mit den {2}. Mit den {3} beißt sie in den Nacken.',ans:['Schleichjäger','Zehengänger','Krallen','Eckzähnen'],extra:['Hetzjäger','Sohlengänger'],e:'Schleichjäger · Zehengänger · Krallen · Eckzähne.'});
+
+/* --- Vergleich --- */
+add('vergl',{t:'match',q:'Ordne die Begriffe richtig zu.',pairs:[['Hetzjäger','Verfolgt die Beute, bis sie müde ist'],['Schleichjäger','Schleicht sich leise an und springt vor'],['Rudeltier','Lebt in einer Gruppe'],['Einzelgänger','Lebt und jagt allein']],e:'Hund = Hetzjäger + Rudeltier. Katze = Schleichjäger + Einzelgänger.'});
+add('vergl',{t:'mc',q:'Welches Tier ist ein Hetzjäger?',a:['Der Hund (Wolf)','Die Katze','Die Maus','Das Rind'],e:'Wölfe (und Hunde) verfolgen ihre Beute ausdauernd, bis sie erschöpft ist.'});
+add('vergl',{t:'tf',q:'Hunde können ihre Krallen einziehen – genau wie Katzen.',c:false,e:'Falsch! Nur die Katze kann die Krallen einziehen. Beim Hund sind sie immer draußen.'});
+add('vergl',{t:'mc',q:'Welcher Sinn ist beim Hund am besten?',a:['Der Geruchssinn (Nase)','Der Geschmackssinn','Der Tastsinn','Der Sehsinn'],e:'Hunde riechen viel, viel besser als Menschen – deshalb gibt es Spürhunde.'});
+add('vergl',{t:'mc',q:'Ein Hund zieht den Schwanz ein. Was zeigt er damit?',a:['Angst oder Unterwerfung','Freude','Hunger','Müdigkeit'],e:'Eingezogener Schwanz = Angst/Unterwerfung. Zähnefletschen = Drohung.'});
+add('vergl',{t:'mc',q:'Ein Hund fletscht die Zähne und knurrt. Was bedeutet das?',a:['Er droht.','Er freut sich.','Er ist müde.','Er will spielen.'],e:'Zähne zeigen + Knurren = Drohung: „Komm mir nicht zu nah!“'});
+add('vergl',{t:'tf',q:'Hund und Katze sind beide Zehengänger.',c:true,e:'Richtig! Beide laufen nur auf den Zehen.'});
+add('vergl',{t:'tf',q:'Hund und Katze haben beide ein Fleischfressergebiss.',c:true,e:'Richtig! Beide haben große Eckzähne und Reißzähne.'});
+add('vergl',{t:'mc',q:'Was haben Hund und Katze gemeinsam?',a:['Beide sind Säugetiere mit Fleischfressergebiss.','Beide leben im Rudel.','Beide können die Krallen einziehen.','Beide sind Schleichjäger.'],e:'Gemeinsam: Säugetiere, Raubtiere, Zehengänger, Fleischfressergebiss.'});
+
+/* --- Säugetiere & Wirbeltiere --- */
+add('saeuger',{t:'mc',q:'Welche Gruppe gehört NICHT zu den Wirbeltieren?',a:['Insekten','Vögel','Fische','Reptilien'],e:'Insekten haben keine Wirbelsäule – sie sind Wirbellose.'});
+add('saeuger',{t:'match',q:'Ordne jedem Tier seine Wirbeltier-Klasse zu.',pairs:[['Säugetiere','Igel'],['Vögel','Meise'],['Fische','Forelle'],['Amphibien','Laubfrosch'],['Reptilien','Eidechse']],e:'Das sind die 5 Klassen der Wirbeltiere.'});
+add('saeuger',{t:'mc',q:'Was haben alle Wirbeltiere?',a:['Eine Wirbelsäule und einen Schädel','Ein Fell','Federn','Kiemen'],e:'Alle Wirbeltiere haben eine Wirbelsäule und einen Schädel, der das Gehirn schützt.'});
+add('saeuger',{t:'mc',q:'Welches ist KEIN Merkmal von Säugetieren?',a:['Sie legen Eier mit Kalkschale.','Sie säugen ihre Jungen mit Milch.','Sie atmen mit Lungen.','Sie sind gleichwarm.'],e:'Säugetiere bringen lebende Junge zur Welt. Eier mit Kalkschale legen Vögel.'});
+add('saeuger',{t:'tf',q:'Säugetiere sind gleichwarm – ihre Körpertemperatur bleibt immer gleich.',c:true,e:'Richtig! Beim Menschen etwa 37 °C.'});
+add('saeuger',{t:'tf',q:'Säugetiere atmen mit Kiemen.',c:false,e:'Falsch – Säugetiere atmen mit Lungen. Kiemen haben Fische.'});
+add('saeuger',{t:'mc',q:'Womit ernähren Säugetiere ihre Jungen?',a:['Mit Muttermilch','Mit Insekten','Mit Samen','Gar nicht'],e:'Daher kommt der Name: Säuge-tiere säugen ihre Jungen.'});
+add('saeuger',{t:'gap',q:'Die 5 Merkmale der Säugetiere',text:'Säugetiere bringen {0} Junge zur Welt und säugen sie mit {1}. Sie sind {2} und haben meist ein {3}. Sie atmen mit der {4}.',ans:['lebende','Muttermilch','gleichwarm','Fell','Lunge'],extra:['Kiemen','wechselwarm'],e:'lebende Junge · Muttermilch · gleichwarm · Fell · Lunge.'});
+add('saeuger',{t:'mc',q:'Wie heißen Amphibien noch?',a:['Lurche','Kriechtiere','Nagetiere','Weichtiere'],e:'Amphibien = Lurche (z. B. Frosch). Reptilien = Kriechtiere (z. B. Eidechse).'});
+add('saeuger',{t:'mc',q:'Wie heißen Reptilien noch?',a:['Kriechtiere','Lurche','Raubtiere','Huftiere'],e:'Reptilien = Kriechtiere, z. B. Eidechse, Schlange, Schildkröte.'});
+add('saeuger',{t:'tf',q:'Ein Regenwurm ist ein Wirbeltier.',c:false,e:'Falsch – ein Regenwurm hat keine Wirbelsäule. Er ist ein Wirbelloser.'});
+add('saeuger',{t:'mc',q:'Warum ist die Katze ein Säugetier?',a:['Sie hat alle Säugetier-Merkmale, z. B. säugt sie ihre Jungen und hat Fell.','Weil sie Mäuse frisst.','Weil sie Krallen hat.','Weil sie schnurrt.'],e:'Begründe immer mit den Merkmalen: lebende Junge, Muttermilch, gleichwarm, Fell, Lunge.'});
+
+/* --- Bonus (Lehrplan-Ergänzung) --- */
+add('bonus',{t:'mc',q:'Welches Gebiss hat ein Rind?',a:['Pflanzenfressergebiss','Fleischfressergebiss','Raubtiergebiss','Gar keins'],e:'Das Rind frisst Gras – es hat ein Pflanzenfressergebiss.'});
+add('bonus',{t:'mc',q:'Was hat das Rind im Oberkiefer statt Schneidezähnen?',a:['Eine Hornplatte','Reißzähne','Fangzähne','Nichts, nur Zahnfleisch ohne Funktion'],e:'Das Rind drückt das Gras mit den unteren Schneidezähnen gegen die Hornplatte und rupft es ab.'});
+add('bonus',{t:'mc',q:'Wie sehen die Backenzähne eines Rindes aus?',a:['Breite Mahlzähne mit Schmelzfalten','Spitz wie eine Schere','Lang und gebogen','Es hat keine'],e:'Breite Mahlzähne zermahlen das harte Gras.'});
+add('bonus',{t:'mc',q:'Welcher Unterschied ist richtig?',a:['Der Hund hat große Fangzähne, das Rind nicht.','Das Rind hat Reißzähne, der Hund nicht.','Beide haben gleich viele Zähne.','Das Rind hat größere Eckzähne als der Hund.'],e:'Fleischfresser (Hund): Fang- und Reißzähne. Pflanzenfresser (Rind): Mahlzähne, keine Fangzähne.'});
+add('bonus',{t:'mc',q:'Das Rind ist ein Wiederkäuer. Wie viele Magenabschnitte hat es?',a:['4','1','2','7'],e:'Pansen, Netzmagen, Blättermagen, Labmagen.'});
+add('bonus',{t:'match',q:'Ordne die Fuß-Typen zu.',pairs:[['Sohlengänger','Mensch, Bär'],['Zehengänger','Hund, Katze'],['Zehenspitzengänger','Pferd, Rind']],e:'Je weniger Fläche den Boden berührt, desto schneller kann ein Tier oft laufen.'});
+add('bonus',{t:'mc',q:'Was ist ein Nutztier?',a:['Ein Tier, das uns etwas liefert, z. B. Milch, Fleisch, Wolle oder Eier','Jedes Tier im Wald','Ein Tier, das nur gestreichelt wird','Ein Tier im Zoo'],e:'Nutztiere: Rind, Schwein, Huhn, Schaf … Haustiere wie Hund und Katze leben als Begleiter beim Menschen.'});
+add('bonus',{t:'mc',q:'Was gehört zur artgerechten Haltung eines Hundes?',a:['Täglicher Auslauf, Beschäftigung und Kontakt','Den ganzen Tag allein im Zwinger','Nur einmal pro Woche füttern','Immer im Käfig tragen'],e:'Der Hund ist ein Rudeltier und Lauftier – er braucht Bewegung und Gesellschaft.'});
+add('bonus',{t:'tf',q:'Eine Katze in der Wohnung braucht etwas zum Kratzen, z. B. einen Kratzbaum.',c:true,e:'Richtig! Sonst kratzt sie an den Möbeln.'});
+
+/* ---------- Speicher ---------- */
+const KEY='kimiBio_v1';
+let S={stats:{},runs:0,hits:0,ab:0,exam:''};
+try{const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} updHeader();}
+function updHeader(){
+  document.getElementById('sRuns').textContent=S.runs;
+  const avg=S.ab?S.hits/S.ab:0;
+  document.getElementById('sAvg').textContent=avg>=1?'1.000':('.'+String(Math.round(avg*1000)).padStart(3,'0'));
+}
+function stat(id){return S.stats[id]||{r:0,w:0,last:null};}
+function record(id,ok){
+  const s=stat(id); ok?s.r++:s.w++; s.last=ok?1:0; S.stats[id]=s;
+  S.ab++; if(ok)S.hits++;
+}
+
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const app=()=>document.getElementById('app');
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function topicName(id){return (TOPICS.find(t=>t.id===id)||{}).short||'';}
+function mastered(q){return stat(q.id).last===1;}
+function weak(q){const s=stat(q.id);return s.last===0;}
+
+/* ---------- Startseite ---------- */
+function home(){
+  let days='';
+  if(S.exam){
+    const d=Math.ceil((new Date(S.exam+'T08:00')-new Date())/86400000);
+    days=d>0?`Noch <b>${d}</b> Tag${d===1?'':'e'} bis zur Klassenarbeit.`:(d===0?'<b>Heute ist die Klassenarbeit – du schaffst das! 💪</b>':'Die Klassenarbeit ist vorbei.');
+  }
+  const weakCount=Q.filter(weak).length;
+  let h=`<div class="card">
+    <h2>Hi Kimi! ⚾</h2>
+    <div class="muted">Jede richtige Antwort ist ein <b>Hit</b>. 3 Hits am Stück = <b>Home Run</b> mit Extra-Runs!</div>
+    <div class="hr"></div>
+    <div class="row"><label class="muted" for="exam">Klassenarbeit am:</label>
+      <input type="date" id="exam" value="${S.exam||''}" onchange="S.exam=this.value;save();home()"></div>
+    ${days?`<div style="margin-top:8px">${days}</div>`:''}
+  </div>
+  <div class="card">
+    <h2>🏟️ Probearbeit</h2>
+    <div class="muted" style="margin-bottom:10px">20 gemischte Aufgaben aus allen Themen – wie in der Klassenarbeit.</div>
+    <button class="btn big red" onclick="startExam()">Probearbeit starten</button>
+    ${weakCount?`<button class="btn big sec" style="margin-top:10px" onclick="startWeak()">🔁 Fehler-Training (${weakCount} Aufgabe${weakCount===1?'':'n'})</button>`:''}
+  </div>
+  <div class="card"><h2>Themen trainieren</h2><div class="grid">`;
+  TOPICS.forEach(t=>{
+    const qs=Q.filter(q=>q.topic===t.id); const m=qs.filter(mastered).length; const p=Math.round(m/qs.length*100);
+    h+=`<button class="topic" onclick="topicMenu('${t.id}')">
+      <span class="t">${t.name}</span>
+      <span class="muted">${m} von ${qs.length} sicher</span>
+      <span class="bar"><i style="width:${p}%"></i></span></button>`;
+  });
+  h+=`</div></div>
+  <div class="center muted" style="color:#d6e8d9;margin:10px 0 30px">
+    <button class="btn sec" style="font-size:13px;padding:8px 12px" onclick="if(confirm('Wirklich alle Punkte und den Fortschritt löschen?')){S={stats:{},runs:0,hits:0,ab:0,exam:S.exam};save();home();}">Fortschritt zurücksetzen</button>
+  </div>`;
+  app().innerHTML=h; window.scrollTo(0,0);
+}
+
+function topicMenu(tid){
+  const t=TOPICS.find(x=>x.id===tid);
+  app().innerHTML=`<div class="card"><h2>${t.name}</h2>
+    <div class="tag">Kurz lernen</div>
+    <ul class="merke">${MERKE[tid].map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="hr"></div>
+    <button class="btn big" onclick="startTopic('${tid}')">⚾ Jetzt üben (8 Aufgaben)</button>
+    <button class="btn big sec" style="margin-top:10px" onclick="home()">← Zurück</button></div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------- Runde ---------- */
+let R=null;
+function pick(pool,n){
+  // schwache und neue Aufgaben bevorzugen
+  const sc=q=>{const s=stat(q.id);return (s.last===0?0:s.last===null?1:2)+Math.random()*1.5;};
+  return pool.slice().sort((a,b)=>sc(a)-sc(b)).slice(0,n);
+}
+function startTopic(tid){
+  const pool=Q.filter(q=>q.topic===tid);
+  R={mode:'topic',tid,list:shuffle(pick(pool,8)),i:0,res:[],streak:0,runs:0};
+  show();
+}
+function startWeak(){
+  const pool=Q.filter(weak);
+  R={mode:'weak',list:shuffle(pool).slice(0,10),i:0,res:[],streak:0,runs:0};
+  show();
+}
+function startExam(){
+  // pro Thema mehrere Aufgaben, bunt gemischt, mind. 2 Beschriftungen
+  const per={gebiss:4,skelett:4,wolf:3,katze:3,vergl:2,saeuger:3,bonus:1};
+  let list=[];
+  Object.entries(per).forEach(([tid,n])=>{
+    const pool=shuffle(Q.filter(q=>q.topic===tid));
+    const lab=pool.filter(q=>q.t==='label'); const other=pool.filter(q=>q.t!=='label');
+    let take=[];
+    if(lab.length) take.push(lab[0]);
+    take=take.concat(other.slice(0,n-take.length));
+    list=list.concat(take);
+  });
+  R={mode:'exam',list:shuffle(list),i:0,res:[],streak:0,runs:0};
+  show();
+}
+
+function balls(){
+  return `<div class="balls">${R.list.map((q,k)=>`<i class="${k<R.res.length?(R.res[k].ok?'ok':'no'):(k===R.i?'cur':'')}"></i>`).join('')}</div>`;
+}
+
+function show(){
+  if(R.i>=R.list.length) return finish();
+  const q=R.list[R.i];
+  let h=`<div class="card">${balls()}<span class="tag">${topicName(q.topic)} · Aufgabe ${R.i+1}/${R.list.length}</span>`;
+  if(q.t==='mc'){
+    h+=`<div class="q">${esc(q.q)}</div><div class="opts">`;
+    shuffle(q.a.map((x,k)=>({x,k}))).forEach(o=>h+=`<button class="opt" data-k="${o.k}" onclick="ansMC(this)">${esc(o.x)}</button>`);
+    h+='</div>';
+  }else if(q.t==='tf'){
+    h+=`<div class="q">Richtig oder falsch?</div><div style="font-size:18px;margin-bottom:14px">„${esc(q.q)}“</div>
+      <div class="opts"><button class="opt" data-v="1" onclick="ansTF(this)">✅ Richtig</button><button class="opt" data-v="0" onclick="ansTF(this)">❌ Falsch</button></div>`;
+  }else if(q.t==='label'){
+    const img=IMAGES[q.img]; const m=img.markers.find(x=>x.id===q.m);
+    const others=shuffle(img.markers.filter(x=>x.id!==q.m)).slice(0,3);
+    q._opts=shuffle([m,...others]);
+    h+=`<div class="q">${esc(q.q)}</div>${svgFor(q.img,q.m)}<div class="opts">`;
+    q._opts.forEach(o=>h+=`<button class="opt" data-id="${o.id}" onclick="ansLabel(this)">${esc(o.label)}</button>`);
+    h+='</div>';
+  }else if(q.t==='gap'){
+    R.gap={fill:Array(q.ans.length).fill(null)};
+    R.gap.bank=shuffle(q.ans.concat(q.extra||[]));
+    h+=`<div class="q">${esc(q.q)}</div><div id="gapbox"></div>`;
+  }else if(q.t==='match'){
+    R.mt={sel:null,done:{},err:0,left:shuffle(q.pairs.map((p,k)=>({t:p[0],k}))),right:shuffle(q.pairs.map((p,k)=>({t:p[1],k})))};
+    h+=`<div class="q">${esc(q.q)}</div><div class="muted" style="margin-bottom:10px">Tippe links einen Begriff an und dann rechts das passende Gegenstück.</div><div id="mtbox"></div>`;
+  }
+  h+=`<div id="fb"></div></div>`;
+  app().innerHTML=h; window.scrollTo(0,0);
+  if(q.t==='gap') drawGap();
+  if(q.t==='match') drawMatch();
+}
+
+/* --- Auswertung je Typ --- */
+function lockOpts(){document.querySelectorAll('.opt').forEach(b=>b.disabled=true);}
+function ansMC(btn){
+  const q=R.list[R.i]; lockOpts();
+  const ok=+btn.dataset.k===0;
+  document.querySelectorAll('.opt').forEach(b=>{if(+b.dataset.k===0)b.classList.add('right');});
+  if(!ok)btn.classList.add('wrong');
+  done(ok,q.e,q.a[0]);
+}
+function ansTF(btn){
+  const q=R.list[R.i]; lockOpts();
+  const v=btn.dataset.v==='1'; const ok=v===q.c;
+  document.querySelectorAll('.opt').forEach(b=>{if((b.dataset.v==='1')===q.c)b.classList.add('right');});
+  if(!ok)btn.classList.add('wrong');
+  done(ok,q.e,q.c?'Richtig':'Falsch');
+}
+function ansLabel(btn){
+  const q=R.list[R.i]; lockOpts();
+  const ok=btn.dataset.id===q.m;
+  document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.id===q.m)b.classList.add('right');});
+  if(!ok)btn.classList.add('wrong');
+  const lab=IMAGES[q.img].markers.find(x=>x.id===q.m).label;
+  done(ok,`Das ist: <b>${esc(lab)}</b>.`,lab);
+}
+
+/* Lückentext */
+function drawGap(checked){
+  const q=R.list[R.i]; const g=R.gap;
+  let txt=esc(q.text).replace(/\{(\d+)\}/g,(_,n)=>{
+    n=+n; const v=g.fill[n];
+    let cls='blank'; if(checked) cls+=(v===q.ans[n]?' right':' wrong');
+    const shown=checked&&v!==q.ans[n]?`${v?'<s>'+esc(v)+'</s> ':''}${esc(q.ans[n])}`:(v?esc(v):'&nbsp;');
+    return `<span class="${cls}" onclick="${checked?'':'clearGap('+n+')'}">${shown}</span>`;
+  });
+  const used=g.fill.filter(Boolean);
+  let bank='';
+  if(!checked){
+    const cnt={}; used.forEach(u=>cnt[u]=(cnt[u]||0)+1);
+    bank=`<div class="bank">${g.bank.map((w,k)=>{const isUsed=cnt[w]>0; if(isUsed)cnt[w]--; return `<button class="chip ${isUsed?'used':''}" ${isUsed?'disabled':''} onclick="fillGap(${k})">${esc(w)}</button>`;}).join('')}</div>
+    <div class="muted" style="margin-top:8px">Achtung: Es gibt mehr Wörter als Lücken. Tippe auf eine Lücke, um sie wieder zu leeren.</div>
+    <button class="btn big green" style="margin-top:14px" ${g.fill.includes(null)?'disabled':''} onclick="checkGap()">Prüfen</button>`;
+  }
+  $('#gapbox').innerHTML=`<div class="gaptext">${txt}</div>${bank}`;
+}
+function fillGap(k){const g=R.gap;const n=g.fill.indexOf(null);if(n<0)return;g.fill[n]=g.bank[k];drawGap();}
+function clearGap(n){R.gap.fill[n]=null;drawGap();}
+function checkGap(){
+  const q=R.list[R.i]; const ok=q.ans.every((a,n)=>R.gap.fill[n]===a);
+  drawGap(true);
+  done(ok,q.e,q.ans.join(' · '));
+}
+
+/* Zuordnen */
+function drawMatch(){
+  const m=R.mt;
+  const col=(arr,side)=>arr.map(o=>{
+    const isDone=m.done[o.k]; const isSel=side==='l'&&m.sel===o.k;
+    return `<button class="mi ${isDone?'done':''} ${isSel?'sel':''}" data-side="${side}" data-k="${o.k}" ${isDone?'disabled':''} onclick="tapMatch(this)">${esc(o.t)}</button>`;
+  }).join('');
+  $('#mtbox').innerHTML=`<div class="match"><div class="col">${col(m.left,'l')}</div><div class="col">${col(m.right,'r')}</div></div>`;
+}
+function tapMatch(btn){
+  const m=R.mt; const k=+btn.dataset.k;
+  if(btn.dataset.side==='l'){m.sel=k;drawMatch();return;}
+  if(m.sel===null){return;}
+  if(m.sel===k){m.done[k]=true;m.sel=null;drawMatch();
+    const q=R.list[R.i];
+    if(Object.keys(m.done).length===q.pairs.length){
+      m.right=m.left.map(l=>m.right.find(r=>r.k===l.k)); drawMatch();
+      const ok=m.err===0;
+      done(ok,(ok?'':'Du hattest '+m.err+' Fehlversuch'+(m.err>1?'e':'')+'. ')+q.e,q.pairs.map(p=>p[0]+' → '+p[1]).join('<br>'));
+    }
+  }else{
+    m.err++; btn.classList.add('flash'); setTimeout(()=>btn.classList.remove('flash'),500);
+  }
+}
+
+/* Rückmeldung */
+function done(ok,expl,correctText){
+  const q=R.list[R.i];
+  record(q.id,ok);
+  R.res.push({q,ok,correct:correctText});
+  let head, extra=0;
+  if(ok){
+    R.streak++; extra=1;
+    if(R.streak>0&&R.streak%3===0){extra+=2; head='💥 HOME RUN! +3 Runs';}
+    else head=['⚾ Hit!','⚾ Base Hit!','⚾ Sauber getroffen!','⚾ Line Drive!'][Math.floor(Math.random()*4)]+' +1 Run';
+  }else{
+    R.streak=0; head='❌ Strike!';
+  }
+  R.runs+=extra; S.runs+=extra; save();
+  const last=R.i===R.list.length-1;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><div class="head">${head}</div>${expl||''}</div>
+    <button class="btn big" style="margin-top:12px" onclick="R.i++;show()">${last?'Ergebnis ansehen':'Weiter ➜'}</button>`;
+  setTimeout(()=>{const f=$('#fb'); if(f) f.scrollIntoView({behavior:'smooth',block:'end'});},50);
+}
+
+/* Ergebnis */
+function finish(){
+  const n=R.res.length, r=R.res.filter(x=>x.ok).length, p=Math.round(r/n*100);
+  let msg;
+  if(p>=90) msg='Grand Slam! Das sitzt richtig gut. 🏆';
+  else if(p>=75) msg='Starkes Spiel! Schau dir die Fehler noch mal kurz an.';
+  else if(p>=50) msg='Gutes Inning – mit etwas Training wird das ein Sieg.';
+  else msg='Nicht aufgeben! Lies die Lernkarte und versuch es gleich noch mal.';
+  const wrong=R.res.filter(x=>!x.ok);
+  let h=`<div class="card center">
+    <div class="tag">${R.mode==='exam'?'Probearbeit':R.mode==='weak'?'Fehler-Training':TOPICS.find(t=>t.id===R.tid).name}</div>
+    <div class="bigscore">${r} / ${n}</div>
+    <div style="font-size:18px;margin-bottom:6px">${p} % richtig · <b>+${R.runs} Runs</b></div>
+    <div>${msg}</div></div>`;
+  if(wrong.length){
+    h+=`<div class="card"><h2>Das üben wir noch:</h2>`;
+    wrong.forEach(w=>{
+      const qt=w.q.t==='label'?(w.q.img==='skull'?'Hundeschädel: markierter Teil':'Hundeskelett: markierter Knochen'):(w.q.t==='tf'?'„'+esc(w.q.q)+'“':esc(w.q.q));
+      h+=`<div class="review"><b>${qt}</b><br>Richtig: ${w.correct}</div>`;
+    });
+    h+='</div>';
+  }
+  h+=`<div class="card">`;
+  if(R.mode==='topic') h+=`<button class="btn big" onclick="startTopic('${R.tid}')">Nochmal ⚾</button><div style="height:10px"></div>`;
+  if(R.mode==='exam') h+=`<button class="btn big red" onclick="startExam()">Neue Probearbeit</button><div style="height:10px"></div>`;
+  if(Q.some(weak)) h+=`<button class="btn big sec" onclick="startWeak()">🔁 Fehler-Training</button><div style="height:10px"></div>`;
+  h+=`<button class="btn big sec" onclick="home()">Zur Startseite</button></div>`;
+  app().innerHTML=h; window.scrollTo(0,0);
+}
+
+updHeader(); home();
+</script>
+</body>
+</html>
